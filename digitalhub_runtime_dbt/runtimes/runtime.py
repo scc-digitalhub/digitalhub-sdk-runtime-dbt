@@ -7,7 +7,6 @@ from __future__ import annotations
 import typing
 from collections.abc import Callable
 
-from digitalhub.context.api import get_context
 from digitalhub.factory.entity import entity_factory
 from digitalhub.plugins import Runtime, build_uuid
 from digitalhub.utils.logger.logger import get_logger
@@ -41,12 +40,8 @@ class RuntimeDbt(Runtime):
     def __init__(self, project: str) -> None:
         super().__init__(project)
 
-        ctx = get_context(self.project)
-        self.runtime_dir = ctx.root / "runtime_dbt"
-        self.tmp_dir = ctx.root / "tmp"
-
-        self.runtime_dir.mkdir(parents=True, exist_ok=True)
-        self.tmp_dir.mkdir(parents=True, exist_ok=True)
+        self.runtime_dir = self._working_dir("runtime_dbt")
+        self.tmp_dir = self._working_dir("tmp")
 
         # UUID for output dataitem and dbt execution
         self.uuid = build_uuid()
