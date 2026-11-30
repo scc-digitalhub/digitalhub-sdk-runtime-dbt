@@ -48,7 +48,7 @@ def new_function_dbt(
     if code is not None and code_src is not None:
         raise ValueError("Only one of 'code' or 'code_src' can be provided.")
 
-    return new_function(
+    function = new_function(
         project=project,
         name=name,
         kind=EntityKinds.FUNCTION_DBT.value,
@@ -63,3 +63,4 @@ def new_function_dbt(
         handler=handler,
         lang=lang,
     )
+    return typing.cast("FunctionDbt", function)
