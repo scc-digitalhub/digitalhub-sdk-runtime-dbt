@@ -24,4 +24,4 @@ class DbtSourceCode(HandlerSourceCode):
     """Source code model for dbt functions."""
 
     DEFAULT_LANG: ClassVar[str | None] = "sql"
-    lang: Lang = Field(default=Lang.SQL.value)
+    lang: Lang = Field(default=Lang.SQL, validate_default=True)

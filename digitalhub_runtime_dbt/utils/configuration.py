@@ -151,7 +151,7 @@ def generate_inputs_conf(model_dir: Path, name: str, uuid: str) -> None:
 ##############################
 
 
-def get_output_table_name(outputs: list[dict]) -> str:
+def get_output_table_name(outputs: dict) -> str:
     """
     Extract output table name from run specification.
 
@@ -160,9 +160,8 @@ def get_output_table_name(outputs: list[dict]) -> str:
 
     Parameters
     ----------
-    outputs : list[dict]
-        The outputs specification containing table information.
-        Must contain an 'output_table' key.
+    outputs : dict
+        The outputs of the run. Must contain an 'output_table' key.
 
     Returns
     -------
@@ -172,14 +171,10 @@ def get_output_table_name(outputs: list[dict]) -> str:
     Raises
     ------
     RuntimeError
-        If outputs structure is invalid or 'output_table' key is missing.
+        If the 'output_table' key is missing.
     """
     try:
         return outputs["output_table"]
-    except IndexError as e:
-        msg = f"Outputs must be a list of one dataitem. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
     except KeyError as e:
         msg = f"Must pass reference to 'output_table'. Exception: {e.__class__}. Error: {e.args}"
         logger.exception(msg)

@@ -164,7 +164,7 @@ class RuntimeDbt(Runtime):
         model_dir = self.runtime_dir / "models"
         model_dir.mkdir(parents=True, exist_ok=True)
 
-        output_table = get_output_table_name(spec.get("outputs", []))
+        output_table = get_output_table_name(spec.get("outputs", {}))
         query = save_function_source(self.tmp_dir, spec.get("source", {}))
 
         # Generate profile yaml file

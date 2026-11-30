@@ -55,6 +55,9 @@ docstring-code-line-length = 120
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
+[tool.ty]
+baseline = "ty-baseline.json"
+
 [tool.bumpver]
 current_version = "0.16.0"
 version_pattern = "MAJOR.MINOR.PATCH[PYTAGNUM]"

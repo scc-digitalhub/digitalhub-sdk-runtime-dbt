@@ -230,7 +230,7 @@ def get_data_sample(
     table_name: str,
     uuid: str,
     connection: psycopg2.extensions.connection,
-) -> None:
+) -> tuple[tuple, list[tuple], int]:
     """
     Get columns and data sample from dbt results.
 
@@ -242,6 +242,11 @@ def get_data_sample(
         The uuid of the model for outputs versioning.
     conn : connection
         The connection to postgres.
+
+    Returns
+    -------
+    tuple[tuple, list[tuple], int]
+        The columns, the first rows and the number of rows of the table.
     """
     logger.info("Getting columns and data sample from dbt results.")
     try:
@@ -263,7 +268,7 @@ def get_data_sample(
         connection.close()
 
 
-def get_schema(columns: tuple) -> list[dict]:
+def get_schema(columns: tuple) -> dict:
     """
     Get schema from dbt result.
 
@@ -274,8 +279,8 @@ def get_schema(columns: tuple) -> list[dict]:
 
     Returns
     -------
-    list
-        A list of dictionaries containing schema.
+    dict
+        The schema, with a dictionary for each field.
     """
     try:
         return {"fields": [{"name": c.name, "type": TYPE_MAPPER.get(c.type_code, "any")} for c in columns]}
@@ -285,7 +290,7 @@ def get_schema(columns: tuple) -> list[dict]:
         raise RuntimeError(msg) from e
 
 
-def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> list[dict]:
+def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> dict:
     """
     Get data preview from dbt result.
 
@@ -300,13 +305,13 @@ def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> lis
 
     Returns
     -------
-    list
-        A list of dictionaries containing data.
+    dict
+        The data preview.
     """
     try:
-        columns = [i.name for i in columns]
+        column_names = [i.name for i in columns]
         prepared_data = prepare_data(data)
-        preview = prepare_preview(columns, prepared_data)
+        preview = prepare_preview(column_names, prepared_data)
         finalized = finalize_preview(preview, rows_count)
         return check_preview_size(finalized)
     except Exception as e:
