@@ -97,12 +97,6 @@
         "lineCount": 1
       },
       {
-        "rule": "no-matching-overload",
-        "startColumn": 19,
-        "endColumn": 68,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-argument-type",
         "startColumn": 37,
         "endColumn": 41,

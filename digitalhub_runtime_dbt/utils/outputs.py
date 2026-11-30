@@ -197,17 +197,18 @@ def create_dataitem_(
         conn = get_connection()
         columns, data, rows_count = get_data_sample(result.name, uuid, conn)
 
-        # Prepare dataitem kwargs
-        kwargs = {}
-        kwargs["project"] = project
-        kwargs["name"] = result.name
-        kwargs["kind"] = EntityKinds.DATAITEM_TABLE.value
-        kwargs["path"] = result.path
-        kwargs["uuid"] = uuid
-        kwargs["schema"] = get_schema(columns)
-
         # Create dataitem
-        dataitem = entity_factory.build_entity_from_params(**kwargs)
+        dataitem = typing.cast(
+            "DataitemTable",
+            entity_factory.build_entity_from_params(
+                project=project,
+                name=result.name,
+                kind=EntityKinds.DATAITEM_TABLE.value,
+                path=result.path,
+                uuid=uuid,
+                schema=get_schema(columns),
+            ),
+        )
 
         # Update dataitem relationships with run key
         dest = f"{run_key}:{EntityKey.parse(run_key).id}"
