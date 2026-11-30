@@ -4,22 +4,13 @@
 
 from __future__ import annotations
 
-import typing
-
 from digitalhub.plugins import EntityIORunMixin, LocalExecutionRunMixin, Run
 
-if typing.TYPE_CHECKING:
-    from digitalhub_runtime_dbt.entities.run.transform.spec import RunSpecDbtRun
-    from digitalhub_runtime_dbt.entities.run.transform.status import RunStatusDbtRun
+from digitalhub_runtime_dbt.entities.run.transform.spec import RunSpecDbtRun
+from digitalhub_runtime_dbt.entities.run.transform.status import RunStatusDbtRun
 
 
-class RunDbtRun(LocalExecutionRunMixin, EntityIORunMixin, Run):
+class RunDbtRun(LocalExecutionRunMixin, EntityIORunMixin, Run[RunSpecDbtRun, RunStatusDbtRun]):
     """
     RunDbtRun class.
     """
-
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-
-        self.spec: RunSpecDbtRun
-        self.status: RunStatusDbtRun

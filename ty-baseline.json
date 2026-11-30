@@ -1,33 +1,11 @@
 {
   "version": 0,
   "files": {
-    "digitalhub_runtime_dbt/entities/function/dbt/entity.py": [
-      {
-        "rule": "incompatible-mutable-override",
-        "startColumn": 8,
-        "endColumn": 17,
-        "lineCount": 1
-      }
-    ],
     "digitalhub_runtime_dbt/entities/function/dbt/models.py": [
       {
         "rule": "incompatible-attribute-override",
         "startColumn": 4,
         "endColumn": 8,
-        "lineCount": 1
-      }
-    ],
-    "digitalhub_runtime_dbt/entities/run/transform/entity.py": [
-      {
-        "rule": "incompatible-mutable-override",
-        "startColumn": 8,
-        "endColumn": 17,
-        "lineCount": 1
-      },
-      {
-        "rule": "incompatible-mutable-override",
-        "startColumn": 8,
-        "endColumn": 19,
         "lineCount": 1
       }
     ],
