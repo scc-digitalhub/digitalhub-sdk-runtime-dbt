@@ -12,6 +12,7 @@ from digitalhub.plugins import Runtime, build_uuid
 from digitalhub.utils.logger.logger import get_logger
 
 from digitalhub_runtime_dbt.entities._commons.enums import Actions
+from digitalhub_runtime_dbt.entities.run.transform.spec import RunSpecDbtRun
 from digitalhub_runtime_dbt.utils.configuration import (
     cleanup,
     generate_dbt_profile_yml,
@@ -27,12 +28,12 @@ from digitalhub_runtime_dbt.utils.outputs import build_status, create_dataitem_,
 
 if typing.TYPE_CHECKING:
     from dbt.contracts.results import RunResult
-    from digitalhub.plugins import Dataitem
+    from digitalhub.plugins import Dataitem, Run
 
 logger = get_logger(__file__)
 
 
-class RuntimeDbt(Runtime):
+class RuntimeDbt(Runtime[RunSpecDbtRun]):
     """
     Runtime Dbt class.
     """
@@ -50,13 +51,13 @@ class RuntimeDbt(Runtime):
         self._input_dataitems: list[dict[str, str]] = []
         self._versioned_tables: list[str] = []
 
-    def run(self, run: dict) -> dict:
+    def run(self, run: Run[RunSpecDbtRun]) -> dict:
         """
         Run function.
 
         Parameters
         ----------
-        run : dict
+        run : Run
             The run.
 
         Returns
@@ -69,9 +70,9 @@ class RuntimeDbt(Runtime):
         executable = self._get_executable(action)
 
         logger.info("Starting task.")
-        spec = run.get("spec")
-        project = run.get("project")
-        run_key = run.get("key")
+        spec = run.spec
+        project = run.project
+        run_key = run.key
 
         logger.info("Collecting inputs.")
         self._collect_inputs(spec)
@@ -115,17 +116,17 @@ class RuntimeDbt(Runtime):
     # Inputs
     ##############################
 
-    def _collect_inputs(self, spec: dict) -> None:
+    def _collect_inputs(self, spec: RunSpecDbtRun) -> None:
         """
         Parse inputs from run spec and materialize dataitems in postgres.
 
         Parameters
         ----------
-        spec : dict
-            Run spec dict.
+        spec : RunSpecDbtRun
+            Run spec.
         """
         # Collect input dataitems
-        for param, di in spec.get("inputs", {}).items():
+        for param, di in (spec.inputs or {}).items():
             di = entity_factory.build_entity_from_dict(di)
 
             # Register dataitem in a dict to be used for inputs confs generation
@@ -143,7 +144,7 @@ class RuntimeDbt(Runtime):
 
     def _configure_execution(
         self,
-        spec: dict,
+        spec: RunSpecDbtRun,
         project: str,
     ) -> str:
         """
@@ -151,8 +152,8 @@ class RuntimeDbt(Runtime):
 
         Parameters
         ----------
-        spec : str
-            Run spec dict.
+        spec : RunSpecDbtRun
+            Run spec.
         project : str
             The project name.
 
@@ -164,8 +165,8 @@ class RuntimeDbt(Runtime):
         model_dir = self.runtime_dir / "models"
         model_dir.mkdir(parents=True, exist_ok=True)
 
-        output_table = get_output_table_name(spec.get("outputs", {}))
-        query = save_function_source(self.tmp_dir, spec.get("source", {}))
+        output_table = get_output_table_name(spec.outputs or {})
+        query = save_function_source(self.tmp_dir, spec.source or {})
 
         # Generate profile yaml file
         generate_dbt_profile_yml(self.runtime_dir)
