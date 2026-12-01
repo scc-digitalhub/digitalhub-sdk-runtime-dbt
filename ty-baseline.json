@@ -95,12 +95,6 @@
         "startColumn": 9,
         "endColumn": 30,
         "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 37,
-        "endColumn": 41,
-        "lineCount": 1
       }
     ]
   }

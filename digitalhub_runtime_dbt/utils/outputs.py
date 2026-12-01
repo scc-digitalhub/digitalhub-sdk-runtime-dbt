@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import psycopg2
 from digitalhub.factory.entity import entity_factory
 from digitalhub.plugins import EntityKey, EntityKinds, Relationship, State
-from digitalhub.utils.data_utils import check_preview_size, finalize_preview, prepare_data, prepare_preview
+from digitalhub.utils.data_utils import build_preview, check_preview_size
 from digitalhub.utils.logger.logger import get_logger
 from psycopg2 import sql
 
@@ -311,10 +311,7 @@ def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> dic
     """
     try:
         column_names = [i.name for i in columns]
-        prepared_data = prepare_data(data)
-        preview = prepare_preview(column_names, prepared_data)
-        finalized = finalize_preview(preview, rows_count)
-        return check_preview_size(finalized)
+        return check_preview_size(build_preview(column_names, data, rows_count))
     except Exception as e:
         msg = f"Something got wrong during data preview creation. Exception: {e.__class__}. Error: {e.args}"
         logger.exception(msg)
