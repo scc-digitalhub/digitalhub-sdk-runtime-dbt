@@ -15,16 +15,6 @@ def transform(output: str, root: Path) -> dbtRunnerResult:
     """
     Execute a dbt project with the specified outputs.
     It initializes a dbt runner, cleans the project and runs it.
-
-    Parameters
-    ----------
-    output : str
-        The output table name.
-
-    Returns
-    -------
-    dbtRunnerResult
-        An object representing the result of the dbt execution.
     """
     from dbt.cli.main import dbtRunner
 

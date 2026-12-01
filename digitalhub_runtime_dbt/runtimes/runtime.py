@@ -54,16 +54,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     def run(self, run: Run[RunSpecDbtRun]) -> dict:
         """
         Run function.
-
-        Parameters
-        ----------
-        run : Run
-            The run.
-
-        Returns
-        -------
-        dict
-            Status of the executed run.
         """
         logger.info("Validating task.")
         action = self._validate_task(run)
@@ -97,16 +87,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     def _get_executable(action: str) -> Callable:
         """
         Select function according to action.
-
-        Parameters
-        ----------
-        action : str
-            Action to execute.
-
-        Returns
-        -------
-        Callable
-            Function to execute.
         """
         if action == Actions.TRANSFORM.value:
             return transform
@@ -119,11 +99,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     def _collect_inputs(self, spec: RunSpecDbtRun) -> None:
         """
         Parse inputs from run spec and materialize dataitems in postgres.
-
-        Parameters
-        ----------
-        spec : RunSpecDbtRun
-            Run spec.
         """
         # Collect input dataitems
         for param, di in (spec.inputs or {}).items():
@@ -149,18 +124,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     ) -> str:
         """
         Initialize a dbt project with a model and a schema definition.
-
-        Parameters
-        ----------
-        spec : RunSpecDbtRun
-            Run spec.
-        project : str
-            The project name.
-
-        Returns
-        -------
-        str
-            Output table name.
         """
         model_dir = self.runtime_dir / "models"
         model_dir.mkdir(parents=True, exist_ok=True)
@@ -196,22 +159,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     ) -> Dataitem:
         """
         Collect outputs.
-
-        Parameters
-        ----------
-        results : dict
-            The dbt run results.
-        output_table : str
-            Output table name.
-        project : str
-            The project name.
-        run_key : str
-            The run key.
-
-        Returns
-        -------
-        Dataitem
-            The output dataitem table.
         """
         parsed_result = parse_results(results, output_table, project)
         return create_dataitem_(parsed_result, project, self.uuid, run_key)

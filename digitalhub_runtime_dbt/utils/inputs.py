@@ -21,18 +21,6 @@ logger = get_logger(__file__)
 def materialize_dataitem(dataitem: DataitemTable, name: str) -> str:
     """
     Materialize dataitem in postgres.
-
-    Parameters
-    ----------
-    dataitem : Dataitem
-        The dataitem.
-    name : str
-        The parameter SQL name.
-
-    Returns
-    -------
-    str
-        The materialized table name.
     """
     try:
         logger.info(f"Collecting dataitem '{dataitem.name}' as dataframe.")

@@ -57,16 +57,7 @@ postgres:
 
 def generate_dbt_profile_yml(root: Path) -> None:
     """
-    Generate dbt profiles.yml configuration file.
-
-    Creates a dbt profiles.yml file with PostgreSQL connection configuration
-    using credentials from the provided configurator. The file is written
-    to the specified root directory.
-
-    Parameters
-    ----------
-    root : Path
-        The root directory path where the profiles.yml file will be created.
+    Write the dbt profiles.yml in root, with the PostgreSQL connection of the configurator.
     """
     profiles_path = root / "profiles.yml"
     host, port, user, password, db = CredsConfigurator().get_creds()
@@ -75,20 +66,7 @@ def generate_dbt_profile_yml(root: Path) -> None:
 
 def generate_dbt_project_yml(root: Path, model_dir: Path, project: str) -> None:
     """
-    Generate dbt_project.yml configuration file.
-
-    Creates a dbt_project.yml file with project configuration including
-    name, version, and model paths. Uses the provided model directory
-    name in the configuration.
-
-    Parameters
-    ----------
-    root : Path
-        The root directory path where the dbt_project.yml file will be created.
-    model_dir : Path
-        The model directory path whose name will be used in the configuration.
-    project : str
-        The name of the dbt project to be configured.
+    Write the dbt_project.yml of the project in root, with the name of model_dir as model path.
     """
     project_path = root / "dbt_project.yml"
     project_path.write_text(PROJECT_TEMPLATE.format(project, model_dir.name))
@@ -96,22 +74,7 @@ def generate_dbt_project_yml(root: Path, model_dir: Path, project: str) -> None:
 
 def generate_outputs_conf(model_dir: Path, sql: str, output: str, uuid: str) -> None:
     """
-    Generate output configuration files for dbt models.
-
-    Creates both SQL model file and YAML configuration file for dbt outputs.
-    The SQL file contains the model code, while the YAML file contains
-    versioning information for the output table.
-
-    Parameters
-    ----------
-    model_dir : Path
-        The directory path where the output files will be created.
-    sql : str
-        The SQL code content for the dbt model.
-    output : str
-        The name of the output table/model.
-    uuid : str
-        The unique identifier used for model versioning.
+    Write the SQL model of the output and the YAML that versions its table with uuid.
     """
     sql_path = model_dir / f"{output}.sql"
     sql_path.write_text(sql)
@@ -122,20 +85,7 @@ def generate_outputs_conf(model_dir: Path, sql: str, output: str, uuid: str) -> 
 
 def generate_inputs_conf(model_dir: Path, name: str, uuid: str) -> None:
     """
-    Generate input configuration files for dbt model dependencies.
-
-    Creates both YAML configuration file for input versioning and
-    SQL select file for the input schema. These files define the
-    dependencies that the dbt model will use.
-
-    Parameters
-    ----------
-    model_dir : Path
-        The directory path where the input configuration files will be created.
-    name : str
-        The name of the input dataitem/table.
-    uuid : str
-        The unique identifier used for input versioning.
+    Write the YAML that versions an input table with uuid and the SQL that selects it.
     """
     # write schema and version detail for inputs versioning
     input_path = model_dir / f"{name}.yml"
@@ -153,25 +103,7 @@ def generate_inputs_conf(model_dir: Path, name: str, uuid: str) -> None:
 
 def get_output_table_name(outputs: dict) -> str:
     """
-    Extract output table name from run specification.
-
-    Retrieves the output table name from the outputs dictionary.
-    Validates that the required 'output_table' key is present.
-
-    Parameters
-    ----------
-    outputs : dict
-        The outputs of the run. Must contain an 'output_table' key.
-
-    Returns
-    -------
-    str
-        The name of the output dataitem/table.
-
-    Raises
-    ------
-    RuntimeError
-        If the 'output_table' key is missing.
+    Return the ``output_table`` of the run outputs, or raise RuntimeError if it is missing.
     """
     try:
         return outputs["output_table"]
@@ -188,31 +120,10 @@ def get_output_table_name(outputs: dict) -> str:
 
 def save_function_source(path: Path, source_spec: dict) -> str:
     """
-    Download and save function source code from various sources.
+    Save the function source into path and return its SQL code.
 
-    Handles multiple source types including inline code, base64 encoded content,
-    Git repositories, HTTP/HTTPS URLs, and S3 paths. Automatically extracts
-    archives and retrieves handler files when specified.
-
-    Parameters
-    ----------
-    path : Path
-        The local directory path where the source will be saved.
-    source_spec : dict
-        The source specification dictionary containing source information.
-        May include keys: 'code', 'base64', 'source', 'handler'.
-
-    Returns
-    -------
-    str
-        The function source code content. Returns either inline code,
-        decoded base64 content, or content from the handler file.
-
-    Raises
-    ------
-    RuntimeError
-        If no valid source is found in the specification or if
-        the source scheme is unsupported.
+    The source is inline ``code``, ``base64``, or a git, http(s) or S3 ``source`` whose
+    ``handler`` file is read. Raise RuntimeError if there is no source or its scheme is not supported.
     """
     # Get relevant information
     code = source_spec.get("code")
@@ -250,12 +161,6 @@ class CredsConfigurator:
     def get_creds(self) -> tuple:
         """
         Retrieve and validate database credentials.
-
-        Returns
-        -------
-        tuple
-            Database credentials tuple containing (host, port, user,
-            password, database) in that order.
         """
         creds_dict = get_credentials_and_config()
         return (
@@ -268,15 +173,7 @@ class CredsConfigurator:
 
     def get_database(self) -> str:
         """
-        Get the database name from validated credentials.
-
-        Retrieves and returns the database name component from
-        the validated credential set.
-
-        Returns
-        -------
-        str
-            The name of the database from the credentials.
+        Return the database name of the credentials.
         """
         return self.get_creds()[4]
 
@@ -288,16 +185,7 @@ class CredsConfigurator:
 
 def get_connection() -> psycopg2.extensions.connection:
     """
-    Create a PostgreSQL database connection with autocommit enabled.
-
-    Establishes a connection to PostgreSQL using validated credentials
-    from the configurator. The connection is configured for immediate
-    commit of all operations.
-
-    Returns
-    -------
-    psycopg2.extensions.connection
-        An active PostgreSQL connection with autocommit enabled.
+    Return a PostgreSQL connection with autocommit, using the configurator's credentials.
     """
     host, port, user, password, db = CredsConfigurator().get_creds()
     try:
@@ -315,18 +203,9 @@ def get_connection() -> psycopg2.extensions.connection:
 
 def cleanup(tables: list[str], tmp_dir: Path) -> None:
     """
-    Clean up database tables and temporary directories.
+    Drop the given tables, then remove the temporary directory.
 
-    Removes specified database tables and deletes temporary directories
-    created during dbt operations. Ensures proper cleanup of resources
-    even if some operations fail.
-
-    Parameters
-    ----------
-    tables : list[str]
-        List of table names to drop from the database.
-    tmp_dir : Path
-        The temporary directory path to remove.
+    A database error raises RuntimeError and leaves the directory in place.
     """
     try:
         connection = get_connection()

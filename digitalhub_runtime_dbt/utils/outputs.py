@@ -63,20 +63,6 @@ class ParsedResults:
 def parse_results(run_result: dbtRunnerResult, output: str, project: str) -> ParsedResults:
     """
     Parse dbt results.
-
-    Parameters
-    ----------
-    run_result : dbtRunnerResult
-        The dbt result.
-    output : str
-        The output table name.
-    project : str
-        The project name.
-
-    Returns
-    -------
-    ParsedResults
-        Parsed results.
     """
     result: RunResult = validate_results(run_result, output, project)
     try:
@@ -91,26 +77,9 @@ def parse_results(run_result: dbtRunnerResult, output: str, project: str) -> Par
 
 def validate_results(run_result: dbtRunnerResult, output: str, project: str) -> RunResult:
     """
-    Parse dbt results.
+    Return the last dbt result, checking that it succeeded and is the output model of the project.
 
-    Parameters
-    ----------
-    run_result : dbtRunnerResult
-        The dbt result.
-    output : str
-        The output table name.
-    project : str
-        The project name.
-
-    Returns
-    -------
-    RunResult
-        Run result.
-
-    Raises
-    ------
-    RuntimeError
-        If something got wrong during function execution.
+    Raise RuntimeError otherwise.
     """
     try:
         # Take last result, final result of the query
@@ -141,16 +110,6 @@ def validate_results(run_result: dbtRunnerResult, output: str, project: str) -> 
 def get_path(result: RunResult) -> str:
     """
     Get path from dbt result (sql://database/schema/table).
-
-    Parameters
-    ----------
-    result : RunResult
-        The dbt result.
-
-    Returns
-    -------
-    str
-        SQL path.
     """
     try:
         components = result.node.relation_name.replace('"', "")
@@ -169,28 +128,7 @@ def create_dataitem_(
     run_key: str,
 ) -> DataitemTable:
     """
-    Create new dataitem.
-
-    Parameters
-    ----------
-    result : ParsedResults
-        The parsed results.
-    project : str
-        The project name.
-    uuid : str
-        The uuid of the model for outputs versioning.
-    run_key : str
-        The run key.
-
-    Returns
-    -------
-    list[dict]
-        The output dataitem infos.
-
-    Raises
-    ------
-    RuntimeError
-        If something got wrong during dataitem creation.
+    Create and save the output dataitem of the run, or raise RuntimeError.
     """
     try:
         # Get columns and data sample from dbt results
@@ -234,20 +172,6 @@ def get_data_sample(
 ) -> tuple[tuple, list[tuple], int]:
     """
     Get columns and data sample from dbt results.
-
-    Parameters
-    ----------
-    table_name : str
-        The output table name.
-    uuid : str
-        The uuid of the model for outputs versioning.
-    conn : connection
-        The connection to postgres.
-
-    Returns
-    -------
-    tuple[tuple, list[tuple], int]
-        The columns, the first rows and the number of rows of the table.
     """
     logger.info("Getting columns and data sample from dbt results.")
     try:
@@ -272,16 +196,6 @@ def get_data_sample(
 def get_schema(columns: tuple) -> dict:
     """
     Get schema from dbt result.
-
-    Parameters
-    ----------
-    columns : tuple
-        The columns.
-
-    Returns
-    -------
-    dict
-        The schema, with a dictionary for each field.
     """
     try:
         return {"fields": [{"name": c.name, "type": TYPE_MAPPER.get(c.type_code, "any")} for c in columns]}
@@ -294,20 +208,6 @@ def get_schema(columns: tuple) -> dict:
 def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> dict:
     """
     Get data preview from dbt result.
-
-    Parameters
-    ----------
-    columns : tuple
-        The columns.
-    data : list[tuple]
-        The data.
-    rows_count : int
-        The number of rows.
-
-    Returns
-    -------
-    dict
-        The data preview.
     """
     try:
         column_names = [i.name for i in columns]
@@ -321,20 +221,6 @@ def _get_data_preview(columns: tuple, data: list[tuple], rows_count: int) -> dic
 def build_status(dataitem: DataitemTable, results: dbtRunnerResult, output_table: str) -> dict:
     """
     Build status.
-
-    Parameters
-    ----------
-    dataitem : DataitemTable
-        The dataitem output.
-    results : dbtRunnerResult
-        The dbt results.
-    output_table : str
-        The output table name.
-
-    Returns
-    -------
-    dict
-        The status.
     """
     try:
         return {
