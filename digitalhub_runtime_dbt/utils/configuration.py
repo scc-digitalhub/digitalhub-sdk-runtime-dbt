@@ -203,10 +203,11 @@ def get_connection() -> psycopg2.extensions.connection:
 
 def cleanup(tables: list[str], tmp_dir: Path) -> None:
     """
-    Drop the given tables, then remove the temporary directory.
+    Drop the given tables and remove the temporary directory.
 
-    A database error raises RuntimeError and leaves the directory in place.
+    A database error raises RuntimeError; the directory is removed anyway.
     """
+    connection = None
     try:
         connection = get_connection()
         with connection, connection.cursor() as cursor:
@@ -219,8 +220,8 @@ def cleanup(tables: list[str], tmp_dir: Path) -> None:
         logger.exception(msg)
         raise RuntimeError(msg) from e
     finally:
-        logger.info("Closing connection to postgres.")
-        connection.close()
-
-    logger.info("Removing temporary directory.")
-    shutil.rmtree(tmp_dir, ignore_errors=True)
+        if connection is not None:
+            logger.info("Closing connection to postgres.")
+            connection.close()
+        logger.info("Removing temporary directory.")
+        shutil.rmtree(tmp_dir, ignore_errors=True)
