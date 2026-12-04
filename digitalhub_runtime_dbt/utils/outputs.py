@@ -133,7 +133,7 @@ def create_dataitem_(
     try:
         # Get columns and data sample from dbt results
         conn = get_connection()
-        columns, data, rows_count = get_data_sample(result.name, uuid, conn)
+        columns, data, rows_count = get_data_sample(result.name, uuid, project, conn)
 
         # Create dataitem
         dataitem = typing.cast(
@@ -168,15 +168,17 @@ def create_dataitem_(
 def get_data_sample(
     table_name: str,
     uuid: str,
+    project: str,
     connection: psycopg2.extensions.connection,
 ) -> tuple[tuple, list[tuple], int]:
     """
-    Get columns and data sample from dbt results.
+    Get columns and data sample from the dbt output table in the project schema.
     """
     logger.info("Getting columns and data sample from dbt results.")
+    table = sql.Identifier(project, f"{table_name}_v{uuid}")
     try:
-        query_sample = sql.SQL("SELECT * FROM {table} LIMIT 10;").format(table=sql.Identifier(f"{table_name}_v{uuid}"))
-        query_count = sql.SQL("SELECT count(*) FROM {table};").format(table=sql.Identifier(f"{table_name}_v{uuid}"))
+        query_sample = sql.SQL("SELECT * FROM {table} LIMIT 10;").format(table=table)
+        query_count = sql.SQL("SELECT count(*) FROM {table};").format(table=table)
         with connection, connection.cursor() as cursor:
             cursor.execute(query_sample)
             columns = cursor.description

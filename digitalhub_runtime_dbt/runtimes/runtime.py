@@ -65,7 +65,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         run_key = run.key
 
         logger.info("Collecting inputs.")
-        self._collect_inputs(spec)
+        self._collect_inputs(spec, project)
 
         logger.info("Configure execution.")
         output_table = self._configure_execution(spec, project)
@@ -78,7 +78,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         status = build_status(output, results, output_table)
 
         logger.info("Clean up environment.")
-        self._cleanup()
+        self._cleanup(project)
 
         logger.info("Task completed, returning run status.")
         return status
@@ -96,7 +96,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     # Inputs
     ##############################
 
-    def _collect_inputs(self, spec: RunSpecDbtRun) -> None:
+    def _collect_inputs(self, spec: RunSpecDbtRun, project: str) -> None:
         """
         Parse inputs from run spec and materialize dataitems in postgres.
         """
@@ -108,7 +108,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
             self._input_dataitems.append({"name": param, "id": di.id})
 
             # Materialize dataitem in postgres
-            table = materialize_dataitem(di, param)
+            table = materialize_dataitem(di, param, project)
 
             # Save versioned table name to be used for cleanup
             self._versioned_tables.append(table)
@@ -132,7 +132,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         query = save_function_source(self.tmp_dir, spec.source or {})
 
         # Generate profile yaml file
-        generate_dbt_profile_yml(self.runtime_dir)
+        generate_dbt_profile_yml(self.runtime_dir, project)
 
         # Generate project yaml file
         generate_dbt_project_yml(self.runtime_dir, model_dir, project.replace("-", "_"))
@@ -142,7 +142,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
 
         # Generate inputs confs for every dataitem
         for di in self._input_dataitems:
-            generate_inputs_conf(model_dir, di["name"], di["id"])
+            generate_inputs_conf(model_dir, di["name"], di["id"], project)
 
         return output_table
 
@@ -167,8 +167,8 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
     # Cleanup
     ##############################
 
-    def _cleanup(self) -> None:
+    def _cleanup(self, project: str) -> None:
         """
         Cleanup environment.
         """
-        cleanup(self._versioned_tables, self.tmp_dir)
+        cleanup(self._versioned_tables, project, self.tmp_dir)

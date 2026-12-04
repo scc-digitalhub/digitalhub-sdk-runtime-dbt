@@ -50,18 +50,18 @@ postgres:
             pass: "{}"
             port: {}
             dbname: "{}"
-            schema: "public"
+            schema: "{}"
     target: dev
 """.lstrip("\n")
 
 
-def generate_dbt_profile_yml(root: Path) -> None:
+def generate_dbt_profile_yml(root: Path, project: str) -> None:
     """
-    Write the dbt profiles.yml in root, with the PostgreSQL connection of the configurator.
+    Write the dbt profiles.yml in root, with the PostgreSQL connection of the configurator and the project schema.
     """
     profiles_path = root / "profiles.yml"
     host, port, user, password, db = CredsConfigurator().get_creds()
-    profiles_path.write_text(PROFILE_TEMPLATE.format(host, user, password, int(port), db))
+    profiles_path.write_text(PROFILE_TEMPLATE.format(host, user, password, int(port), db, project))
 
 
 def generate_dbt_project_yml(root: Path, model_dir: Path, project: str) -> None:
@@ -83,9 +83,9 @@ def generate_outputs_conf(model_dir: Path, sql: str, output: str, uuid: str) -> 
     output_path.write_text(MODEL_TEMPLATE_VERSION.format(output, uuid, uuid))
 
 
-def generate_inputs_conf(model_dir: Path, name: str, uuid: str) -> None:
+def generate_inputs_conf(model_dir: Path, name: str, uuid: str, project: str) -> None:
     """
-    Write the YAML that versions an input table with uuid and the SQL that selects it.
+    Write the YAML that versions an input table with uuid and the SQL that selects it from the project schema.
     """
     # write schema and version detail for inputs versioning
     input_path = model_dir / f"{name}.yml"
@@ -93,7 +93,7 @@ def generate_inputs_conf(model_dir: Path, name: str, uuid: str) -> None:
 
     # write also sql select for the schema
     sql_path = model_dir / f"{name}_v{uuid}.sql"
-    sql_path.write_text(f'SELECT * FROM "{name}_v{uuid}"')
+    sql_path.write_text(f'SELECT * FROM "{project}"."{name}_v{uuid}"')
 
 
 ##############################
@@ -201,9 +201,9 @@ def get_connection() -> psycopg2.extensions.connection:
 ##############################
 
 
-def cleanup(tables: list[str], tmp_dir: Path) -> None:
+def cleanup(tables: list[str], project: str, tmp_dir: Path) -> None:
     """
-    Drop the given tables and remove the temporary directory.
+    Drop the given tables of the project schema and remove the temporary directory.
 
     A database error raises RuntimeError; the directory is removed anyway.
     """
@@ -213,7 +213,7 @@ def cleanup(tables: list[str], tmp_dir: Path) -> None:
         with connection, connection.cursor() as cursor:
             for table in tables:
                 logger.info(f"Dropping table '{table}'.")
-                query = sql.SQL("DROP TABLE {table}").format(table=sql.Identifier(table))
+                query = sql.SQL("DROP TABLE {table}").format(table=sql.Identifier(project, table))
                 cursor.execute(query)
     except Exception as e:
         msg = f"Something got wrong during environment cleanup. Exception: {e.__class__}. Error: {e.args}"

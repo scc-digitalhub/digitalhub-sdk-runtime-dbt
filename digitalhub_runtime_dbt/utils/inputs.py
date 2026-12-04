@@ -18,9 +18,9 @@ if typing.TYPE_CHECKING:
 logger = get_logger(__file__)
 
 
-def materialize_dataitem(dataitem: DataitemTable, name: str) -> str:
+def materialize_dataitem(dataitem: DataitemTable, name: str, project: str) -> str:
     """
-    Materialize dataitem in postgres.
+    Materialize dataitem in postgres, in the schema of the project of the run.
     """
     try:
         logger.info(f"Collecting dataitem '{dataitem.name}' as dataframe.")
@@ -30,7 +30,7 @@ def materialize_dataitem(dataitem: DataitemTable, name: str) -> str:
 
         # Table must have underscores to be compatible with DBT
         table_name = f"{name}_v{dataitem.id}"
-        materialized_path = f"sql://{database}/public/{table_name}"
+        materialized_path = f"sql://{database}/{project}/{table_name}"
 
         # Backend name must not have underscores
         dataitem_table_name = table_name.replace("_", "-")
