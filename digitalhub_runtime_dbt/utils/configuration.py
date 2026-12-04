@@ -9,7 +9,7 @@ from pathlib import Path
 
 import psycopg2
 from digitalhub.plugins import fetch_source
-from digitalhub.stores.client.common.api import get_credentials_and_config
+from digitalhub.stores.api import get_credentials_and_config
 from digitalhub.stores.client.common.enums import ConfigurationVars, CredentialsVars
 from digitalhub.utils.generic_utils import decode_base64_string
 from digitalhub.utils.logger.logger import get_logger
