@@ -129,7 +129,7 @@ def save_function_source(path: Path, source_spec: dict) -> str:
     code = source_spec.get("code")
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
-    handler: str = source_spec.get("handler")
+    handler = source_spec.get("handler")
 
     if code is not None:
         return code

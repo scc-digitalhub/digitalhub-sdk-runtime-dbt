@@ -1,13 +1,4 @@
 {
   "version": 0,
-  "files": {
-    "digitalhub_runtime_dbt/utils/configuration.py": [
-      {
-        "rule": "invalid-assignment",
-        "startColumn": 19,
-        "endColumn": 45,
-        "lineCount": 1
-      }
-    ]
-  }
+  "files": {}
 }
