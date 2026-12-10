@@ -7,8 +7,10 @@ from __future__ import annotations
 import typing
 from collections.abc import Callable
 
+from digitalhub.entities.dataitem.table.entity import DataitemTable
 from digitalhub.factory.entity import entity_factory
 from digitalhub.plugins import Runtime, build_uuid
+from digitalhub.utils.exceptions import EntityError
 from digitalhub.utils.logger.logger import get_logger
 
 from digitalhub_runtime_dbt.entities._commons.enums import Actions
@@ -28,7 +30,7 @@ from digitalhub_runtime_dbt.utils.outputs import build_status, create_dataitem_,
 
 if typing.TYPE_CHECKING:
     from dbt.contracts.results import RunResult
-    from digitalhub.plugins import Dataitem, Run
+    from digitalhub.plugins import Run
 
 logger = get_logger(__file__)
 
@@ -103,6 +105,8 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         # Collect input dataitems
         for param, di in (spec.inputs or {}).items():
             di = entity_factory.build_entity_from_dict(di)
+            if not isinstance(di, DataitemTable):
+                raise EntityError(f"Expected DataitemTable, got {type(di).__name__}.")
 
             # Register dataitem in a dict to be used for inputs confs generation
             self._input_dataitems.append({"name": param, "id": di.id})
@@ -156,7 +160,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         output_table: str,
         project: str,
         run_key: str,
-    ) -> Dataitem:
+    ) -> DataitemTable:
         """
         Collect outputs.
         """

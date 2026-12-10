@@ -4,24 +4,13 @@
 
 from __future__ import annotations
 
-from enum import Enum
 from typing import ClassVar
 
 from digitalhub.plugins import HandlerSourceCode
-from pydantic import Field
-
-
-class Lang(Enum):
-    """
-    Source code language.
-    """
-
-    SQL = "sql"
-    PYTHON = "python"
 
 
 class DbtSourceCode(HandlerSourceCode):
     """Source code model for dbt functions."""
 
     DEFAULT_LANG: ClassVar[str | None] = "sql"
-    lang: Lang = Field(default=Lang.SQL, validate_default=True)
+    LANGS: ClassVar[tuple[str, ...] | None] = ("sql", "python")

@@ -58,6 +58,9 @@ convention = "numpy"
 [tool.ty]
 baseline = "ty-baseline.json"
 
+[tool.ty.analysis]
+allowed-unresolved-imports = ["dbt.**", "psycopg2.**"]
+
 [tool.bumpver]
 current_version = "0.16.1b4"
 version_pattern = "MAJOR.MINOR.PATCH[PYTAGNUM]"

@@ -4,16 +4,12 @@
 
 from __future__ import annotations
 
-import typing
-
+from digitalhub.entities.dataitem.table.entity import DataitemTable
 from digitalhub.plugins import EntityKinds, new_dataitem
 from digitalhub.utils.exceptions import EntityError
 from digitalhub.utils.logger.logger import get_logger
 
 from digitalhub_runtime_dbt.utils.configuration import CredsConfigurator
-
-if typing.TYPE_CHECKING:
-    from digitalhub.entities.dataitem.table.entity import DataitemTable
 
 logger = get_logger(__file__)
 
@@ -35,12 +31,14 @@ def materialize_dataitem(dataitem: DataitemTable, name: str, project: str) -> st
         # Backend name must not have underscores
         dataitem_table_name = table_name.replace("_", "-")
         logger.info(f"Creating new dataitem '{dataitem_table_name}'.")
-        materialized_dataitem: DataitemTable = new_dataitem(
+        materialized_dataitem = new_dataitem(
             project=dataitem.project,
             name=dataitem_table_name,
             kind=EntityKinds.DATAITEM_TABLE.value,
             path=materialized_path,
         )
+        if not isinstance(materialized_dataitem, DataitemTable):
+            raise EntityError(f"Expected DataitemTable, got {type(materialized_dataitem).__name__}.")
         logger.info(f"Writing dataframe to dataitem '{dataitem_table_name}'.")
         materialized_dataitem.write_df(df=df, if_exists="replace")
 
