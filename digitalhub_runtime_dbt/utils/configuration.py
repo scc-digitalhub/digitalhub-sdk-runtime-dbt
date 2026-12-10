@@ -17,10 +17,6 @@ from psycopg2 import sql
 
 logger = get_logger(__file__)
 
-##############################
-# Templates
-##############################
-
 PROJECT_TEMPLATE = """
 name: "{}"
 version: "1.0.0"
@@ -55,12 +51,26 @@ postgres:
 """.lstrip("\n")
 
 
+def get_creds() -> tuple:
+    """
+    Return host, port, user, password and database of the PostgreSQL credentials.
+    """
+    creds_dict = get_credentials_and_config()
+    return (
+        creds_dict[ConfigurationVars.DB_HOST.value],
+        creds_dict[ConfigurationVars.DB_PORT.value],
+        creds_dict[CredentialsVars.DB_USERNAME.value],
+        creds_dict[CredentialsVars.DB_PASSWORD.value],
+        creds_dict[ConfigurationVars.DB_DATABASE.value],
+    )
+
+
 def generate_dbt_profile_yml(root: Path, project: str) -> None:
     """
-    Write the dbt profiles.yml in root, with the PostgreSQL connection of the configurator and the project schema.
+    Write the dbt profiles.yml in root, with the PostgreSQL connection of the credentials and the project schema.
     """
     profiles_path = root / "profiles.yml"
-    host, port, user, password, db = CredsConfigurator().get_creds()
+    host, port, user, password, db = get_creds()
     profiles_path.write_text(PROFILE_TEMPLATE.format(host, user, password, int(port), db, project))
 
 
@@ -87,35 +97,11 @@ def generate_inputs_conf(model_dir: Path, name: str, uuid: str, project: str) ->
     """
     Write the YAML that versions an input table with uuid and the SQL that selects it from the project schema.
     """
-    # write schema and version detail for inputs versioning
     input_path = model_dir / f"{name}.yml"
     input_path.write_text(MODEL_TEMPLATE_VERSION.format(name, uuid, uuid))
 
-    # write also sql select for the schema
     sql_path = model_dir / f"{name}_v{uuid}.sql"
     sql_path.write_text(f'SELECT * FROM "{project}"."{name}_v{uuid}"')
-
-
-##############################
-# Utils
-##############################
-
-
-def get_output_table_name(outputs: dict) -> str:
-    """
-    Return the ``output_table`` of the run outputs, or raise RuntimeError if it is missing.
-    """
-    try:
-        return outputs["output_table"]
-    except KeyError as e:
-        msg = f"Must pass reference to 'output_table'. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
-
-
-##############################
-# Source
-##############################
 
 
 def save_function_source(path: Path, source_spec: dict) -> str:
@@ -125,7 +111,6 @@ def save_function_source(path: Path, source_spec: dict) -> str:
     The source is inline ``code``, ``base64``, or a git, http(s) or S3 ``source`` whose
     ``handler`` file is read. Raise RuntimeError if there is no source or its scheme is not supported.
     """
-    # Get relevant information
     code = source_spec.get("code")
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
@@ -148,64 +133,20 @@ def save_function_source(path: Path, source_spec: dict) -> str:
     raise RuntimeError("Unable to collect source.")
 
 
-##############################
-# Creds configurator
-##############################
-
-
-class CredsConfigurator:
-    """
-    Database credentials configurator for dbt operations.
-    """
-
-    def get_creds(self) -> tuple:
-        """
-        Retrieve and validate database credentials.
-        """
-        creds_dict = get_credentials_and_config()
-        return (
-            creds_dict[ConfigurationVars.DB_HOST.value],
-            creds_dict[ConfigurationVars.DB_PORT.value],
-            creds_dict[CredentialsVars.DB_USERNAME.value],
-            creds_dict[CredentialsVars.DB_PASSWORD.value],
-            creds_dict[ConfigurationVars.DB_DATABASE.value],
-        )
-
-    def get_database(self) -> str:
-        """
-        Return the database name of the credentials.
-        """
-        return self.get_creds()[4]
-
-
-##############################
-# Engine
-##############################
-
-
 def get_connection() -> psycopg2.extensions.connection:
     """
-    Return a PostgreSQL connection with autocommit, using the configurator's credentials.
+    Return a PostgreSQL connection with the credentials.
     """
-    host, port, user, password, db = CredsConfigurator().get_creds()
-    try:
-        return psycopg2.connect(host=host, port=port, database=db, user=user, password=password)
-    except Exception as e:
-        msg = f"Unable to connect to postgres with validated credentials. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
-
-
-##############################
-# Cleanup
-##############################
+    host, port, user, password, db = get_creds()
+    return psycopg2.connect(host=host, port=port, database=db, user=user, password=password)
 
 
 def cleanup(tables: list[str], project: str, tmp_dir: Path) -> None:
     """
     Drop the given tables of the project schema and remove the temporary directory.
 
-    A database error raises RuntimeError; the directory is removed anyway.
+    A database error is logged, not raised: the cleanup also runs after a failed run,
+    and must not hide its error. The directory is removed anyway.
     """
     connection = None
     try:
@@ -215,10 +156,8 @@ def cleanup(tables: list[str], project: str, tmp_dir: Path) -> None:
                 logger.info(f"Dropping table '{table}'.")
                 query = sql.SQL("DROP TABLE {table}").format(table=sql.Identifier(project, table))
                 cursor.execute(query)
-    except Exception as e:
-        msg = f"Something got wrong during environment cleanup. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
+    except Exception:
+        logger.exception(f"Unable to drop the tables {tables} of schema '{project}': they are left there.")
     finally:
         if connection is not None:
             logger.info("Closing connection to postgres.")

@@ -10,6 +10,6 @@ from digitalhub_runtime_dbt.runtimes.runtime import RuntimeDbt
 
 
 class RuntimeDbtBuilder(RuntimeBuilder):
-    """RuntaimeDbtBuilder class."""
+    """RuntimeDbtBuilder class."""
 
     RUNTIME_CLASS = RuntimeDbt
