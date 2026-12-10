@@ -4,20 +4,15 @@
 
 from digitalhub.plugins import (
     Action,
-    BuilderDef,
-    CrudPlugin,
     ExecFamily,
-    FunctionBuilder,
-    RunBuilder,
+    FunctionDef,
+    RunDef,
     SourceBuilderMixin,
-    Status,
-    Task,
-    TaskBuilder,
+    TaskDef,
     TaskSpecFunction,
 )
 
 from digitalhub_runtime_dbt.entities._commons.enums import Actions, EntityKinds
-from digitalhub_runtime_dbt.entities.function.dbt.crud import new_function_dbt
 from digitalhub_runtime_dbt.entities.function.dbt.entity import FunctionDbt
 from digitalhub_runtime_dbt.entities.function.dbt.spec import FunctionSpecDbt
 from digitalhub_runtime_dbt.entities.run.transform.entity import RunDbtRun
@@ -25,31 +20,11 @@ from digitalhub_runtime_dbt.entities.run.transform.spec import RunSpecDbtRun
 from digitalhub_runtime_dbt.entities.run.transform.status import RunStatusDbtRun
 
 dbt = ExecFamily(
-    executable=BuilderDef(
-        EntityKinds.FUNCTION_DBT,
-        FunctionDbt,
-        FunctionSpecDbt,
-        Status,
-        base=FunctionBuilder,
-        mixins=(SourceBuilderMixin,),
-        shortcuts=(CrudPlugin(new_function_dbt),),
-    ),
+    executable=FunctionDef(EntityKinds.FUNCTION_DBT, FunctionSpecDbt, entity=FunctionDbt, mixins=(SourceBuilderMixin,)),
     actions={
         Actions.TRANSFORM: Action(
-            task=BuilderDef(
-                EntityKinds.TASK_DBT_TRANSFORM,
-                Task,
-                TaskSpecFunction,
-                Status,
-                base=TaskBuilder,
-            ),
-            run=BuilderDef(
-                EntityKinds.RUN_DBT_TRANSFORM,
-                RunDbtRun,
-                RunSpecDbtRun,
-                RunStatusDbtRun,
-                base=RunBuilder,
-            ),
+            task=TaskDef(EntityKinds.TASK_DBT_TRANSFORM, TaskSpecFunction),
+            run=RunDef(EntityKinds.RUN_DBT_TRANSFORM, RunSpecDbtRun, entity=RunDbtRun, status=RunStatusDbtRun),
         ),
     },
     # Imported on first use: the entities register even when the runtime cannot be
