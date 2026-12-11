@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from digitalhub.entities.dataitem.table.entity import DataitemTable
-from digitalhub.plugins import EntityKinds, new_dataitem
+from digitalhub.stores.data.api import get_store
 from digitalhub.utils.exceptions import EntityError
 from digitalhub.utils.logger.logger import get_logger
 
@@ -16,30 +16,16 @@ logger = get_logger(__file__)
 
 def materialize_dataitem(dataitem: DataitemTable, name: str, project: str) -> str:
     """
-    Materialize dataitem in postgres, in the schema of the project of the run, and return the table name.
-
-    dbt needs underscores in the table name, the backend needs dashes in the dataitem name.
+    Write dataitem in a postgres table of the project schema, without saving it in Core, and return the table name.
     """
     try:
         logger.info(f"Collecting dataitem '{dataitem.name}' as dataframe.")
         df = dataitem.as_df()
 
-        database = get_creds()[4]
         table_name = f"{name}_v{dataitem.id}"
-        materialized_path = f"sql://{database}/{project}/{table_name}"
-
-        dataitem_table_name = table_name.replace("_", "-")
-        logger.info(f"Creating new dataitem '{dataitem_table_name}'.")
-        materialized_dataitem = new_dataitem(
-            project=dataitem.project,
-            name=dataitem_table_name,
-            kind=EntityKinds.DATAITEM_TABLE.value,
-            path=materialized_path,
-        )
-        if not isinstance(materialized_dataitem, DataitemTable):
-            raise EntityError(f"Expected DataitemTable, got {type(materialized_dataitem).__name__}.")
-        logger.info(f"Writing dataframe to dataitem '{dataitem_table_name}'.")
-        materialized_dataitem.write_df(df=df, if_exists="replace")
+        path = f"sql://{get_creds()[4]}/{project}/{table_name}"
+        logger.info(f"Writing dataframe to table '{table_name}'.")
+        get_store(path, project).write_df(df, path, if_exists="replace")
         return table_name
     except Exception as e:
         msg = f"Something got wrong during dataitem {name} materialization. Exception: {e.__class__}. Error: {e.args}"
