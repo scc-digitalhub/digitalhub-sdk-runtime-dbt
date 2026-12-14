@@ -4,8 +4,7 @@
 
 from __future__ import annotations
 
-from digitalhub.plugins import Function, SourceEntityMixin
-from digitalhub.utils.file_utils import eval_text_type
+from digitalhub.plugins import Function, SourceEntityMixin, eval_text_type
 
 from digitalhub_runtime_dbt.entities.function.dbt.spec import FunctionSpecDbt
 

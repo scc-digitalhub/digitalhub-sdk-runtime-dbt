@@ -8,11 +8,7 @@ import tempfile
 import typing
 from pathlib import Path
 
-from digitalhub.entities.dataitem.table.entity import DataitemTable
-from digitalhub.factory.entity import entity_factory
-from digitalhub.plugins import Runtime, build_uuid
-from digitalhub.utils.exceptions import EntityError
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub.plugins import DataitemTable, EntityError, Runtime, build_uuid, entity_factory, get_logger
 
 from digitalhub_runtime_dbt.entities._commons.enums import Actions
 from digitalhub_runtime_dbt.entities.run.transform.spec import RunSpecDbtRun

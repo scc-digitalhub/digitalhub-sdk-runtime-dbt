@@ -4,10 +4,7 @@
 
 from __future__ import annotations
 
-from digitalhub.entities.dataitem.table.entity import DataitemTable
-from digitalhub.stores.data.api import get_store
-from digitalhub.utils.exceptions import EntityError
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub.plugins import DataitemTable, EntityError, get_logger, get_store
 
 from digitalhub_runtime_dbt.utils.configuration import get_creds
 

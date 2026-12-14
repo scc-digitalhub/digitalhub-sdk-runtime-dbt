@@ -6,10 +6,16 @@ from __future__ import annotations
 
 import typing
 
-from digitalhub.factory.entity import entity_factory
-from digitalhub.plugins import EntityKey, EntityKinds, Relationship, State
-from digitalhub.utils.data_utils import build_preview, check_preview_size
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub.plugins import (
+    EntityKey,
+    EntityKinds,
+    Relationship,
+    State,
+    build_preview,
+    check_preview_size,
+    entity_factory,
+    get_logger,
+)
 from psycopg2 import sql
 
 from digitalhub_runtime_dbt.utils.configuration import get_connection
@@ -17,7 +23,7 @@ from digitalhub_runtime_dbt.utils.configuration import get_connection
 if typing.TYPE_CHECKING:
     from dbt.cli.main import dbtRunnerResult
     from dbt.contracts.results import RunResult
-    from digitalhub.entities.dataitem.table.entity import DataitemTable
+    from digitalhub.plugins import DataitemTable
 
 logger = get_logger(__file__)
 
