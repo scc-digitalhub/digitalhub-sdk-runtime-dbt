@@ -20,8 +20,9 @@ def transform(output: str, root: Path) -> dbtRunnerResult:
 
     current_dir = os.getcwd()
     os.chdir(root)
-    dbt = dbtRunner()
-    dbt.invoke("clean")
-    res = dbt.invoke(["run", "--select", output])
-    os.chdir(current_dir)
-    return res
+    try:
+        dbt = dbtRunner()
+        dbt.invoke("clean")
+        return dbt.invoke(["run", "--select", output])
+    finally:
+        os.chdir(current_dir)

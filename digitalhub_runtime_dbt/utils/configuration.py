@@ -141,9 +141,9 @@ def get_connection() -> psycopg2.extensions.connection:
     return psycopg2.connect(host=host, port=port, database=db, user=user, password=password)
 
 
-def cleanup(tables: list[str], project: str, tmp_dir: Path) -> None:
+def cleanup(tables: list[str], project: str, run_dir: Path) -> None:
     """
-    Drop the given tables of the project schema and remove the temporary directory.
+    Drop the given tables of the project schema and remove the run directory.
 
     A database error is logged, not raised: the cleanup also runs after a failed run,
     and must not hide its error. The directory is removed anyway.
@@ -163,4 +163,4 @@ def cleanup(tables: list[str], project: str, tmp_dir: Path) -> None:
             logger.info("Closing connection to postgres.")
             connection.close()
         logger.info("Removing temporary directory.")
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+        shutil.rmtree(run_dir, ignore_errors=True)

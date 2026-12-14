@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+import tempfile
 import typing
+from pathlib import Path
 
 from digitalhub.entities.dataitem.table.entity import DataitemTable
 from digitalhub.factory.entity import entity_factory
@@ -39,8 +41,6 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
 
     def __init__(self, project: str) -> None:
         super().__init__(project)
-        self.runtime_dir = self._working_dir("runtime_dbt")
-        self.tmp_dir = self._working_dir("tmp")
         self.uuid = build_uuid()
         self._input_dataitems: list[dict[str, str]] = []
         self._versioned_tables: list[str] = []
@@ -60,15 +60,16 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
         if output_table is None:
             raise RuntimeError("Must pass reference to 'output_table'.")
 
+        run_dir = Path(tempfile.mkdtemp(prefix="runtime_dbt_"))
         try:
             logger.info("Collecting inputs.")
             self._collect_inputs(spec, project)
 
             logger.info("Configure execution.")
-            self._configure_execution(spec, project, output_table)
+            self._configure_execution(run_dir, spec, project, output_table)
 
             logger.info("Executing run.")
-            results = self._execute(transform, output_table, self.runtime_dir)
+            results = self._execute(transform, output_table, run_dir)
 
             logger.info("Collecting outputs.")
             result = validate_results(results, output_table, project)
@@ -76,7 +77,7 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
             status = build_status(output, result, output_table)
         finally:
             logger.info("Clean up environment.")
-            cleanup(self._versioned_tables, project, self.tmp_dir)
+            cleanup(self._versioned_tables, project, run_dir)
 
         logger.info("Task completed, returning run status.")
         return status
@@ -92,17 +93,17 @@ class RuntimeDbt(Runtime[RunSpecDbtRun]):
             self._input_dataitems.append({"name": param, "id": di.id})
             self._versioned_tables.append(materialize_dataitem(di, param, project))
 
-    def _configure_execution(self, spec: RunSpecDbtRun, project: str, output_table: str) -> None:
+    def _configure_execution(self, root: Path, spec: RunSpecDbtRun, project: str, output_table: str) -> None:
         """
-        Initialize a dbt project with a model and a schema definition.
+        Initialize a dbt project in ``root``, with a model and a schema definition.
         """
-        model_dir = self.runtime_dir / "models"
+        model_dir = root / "models"
         model_dir.mkdir(parents=True, exist_ok=True)
 
-        query = save_function_source(self.tmp_dir, spec.source or {})
+        query = save_function_source(root / "source", spec.source or {})
 
-        generate_dbt_profile_yml(self.runtime_dir, project)
-        generate_dbt_project_yml(self.runtime_dir, model_dir, project.replace("-", "_"))
+        generate_dbt_profile_yml(root, project)
+        generate_dbt_project_yml(root, model_dir, project.replace("-", "_"))
         generate_outputs_conf(model_dir, query, output_table, self.uuid)
         for di in self._input_dataitems:
             generate_inputs_conf(model_dir, di["name"], di["id"], project)
